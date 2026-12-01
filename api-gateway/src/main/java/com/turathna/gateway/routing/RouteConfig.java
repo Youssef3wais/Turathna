@@ -1,0 +1,101 @@
+package com.turathna.gateway.routing;
+
+import static org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.uri;
+import static org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route;
+import static org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http;
+import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.ServerRequest;
+import org.springframework.web.servlet.function.ServerResponse;
+
+@Configuration
+public class RouteConfig {
+
+    private static final String USER_ID_HEADER = "X-User-Id";
+    private static final String USER_ID_PARAM = "userId";
+
+    @Bean
+    public RouterFunction<ServerResponse> authRoute(
+            @Value("${turathna.services.authentication}") String serviceUrl) {
+        return route("authentication")
+                .route(path("/auth/**"), http())
+                .before(uri(serviceUrl))
+                // /auth/validate reads the Authorization header, so it is kept here.
+                .before(request -> ServerRequest.from(request)
+                        .headers(headers -> headers.remove(USER_ID_HEADER))
+                        .build())
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> discoveryRoute(
+            @Value("${turathna.services.content-discovery}") String serviceUrl) {
+        return route("content-discovery")
+                .route(path("/api/places/**", "/api/posts/**", "/api/citations/**"), http())
+                .before(uri(serviceUrl))
+                .before(RouteConfig::withTrustedIdentityHeader)
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> travelRoute(
+            @Value("${turathna.services.visit-travel}") String serviceUrl) {
+        return route("visit-travel")
+                .route(path("/api/visits/**", "/api/travel-programs/**"), http())
+                .before(uri(serviceUrl))
+                .before(RouteConfig::withTrustedIdentityHeader)
+                // This service identifies the caller by a userId query parameter.
+                .before(RouteConfig::withTrustedUserIdParam)
+                .build();
+    }
+
+    @Bean
+    public RouterFunction<ServerResponse> publishingRoute(
+            @Value("${turathna.services.publishing-moderation}") String serviceUrl) {
+        return route("publishing-moderation")
+                .route(path("/api/submissions/**", "/api/moderation/**"), http())
+                .before(uri(serviceUrl))
+                .before(RouteConfig::withTrustedIdentityHeader)
+                .build();
+    }
+
+    /** Drops client-supplied identity and the token, then adds the verified user id. */
+    private static ServerRequest withTrustedIdentityHeader(ServerRequest request) {
+        Long userId = currentUserId();
+        return ServerRequest.from(request)
+                .headers(headers -> {
+                    headers.remove(HttpHeaders.AUTHORIZATION);
+                    headers.remove(USER_ID_HEADER);
+                    if (userId != null) {
+                        headers.set(USER_ID_HEADER, userId.toString());
+                    }
+                })
+                .build();
+    }
+
+    private static ServerRequest withTrustedUserIdParam(ServerRequest request) {
+        Long userId = currentUserId();
+        return ServerRequest.from(request)
+                .params(params -> {
+                    params.remove(USER_ID_PARAM);
+                    if (userId != null) {
+                        params.add(USER_ID_PARAM, userId.toString());
+                    }
+                })
+                .build();
+    }
+
+    private static Long currentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getPrincipal() instanceof Long id
+                ? id
+                : null;
+    }
+}
