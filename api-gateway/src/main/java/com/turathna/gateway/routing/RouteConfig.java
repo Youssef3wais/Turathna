@@ -50,7 +50,7 @@ public class RouteConfig {
         return route("visit-travel")
                 .route(path("/api/visits/**", "/api/travel-programs/**"), http())
                 .before(uri(serviceUrl))
-                .before(RouteConfig::withTrustedIdentityHeader)
+                .before(RouteConfig::withTrustedTravelIdentity)
                 // This service identifies the caller by a userId query parameter.
                 .before(RouteConfig::withTrustedUserIdParam)
                 .build();
@@ -68,10 +68,22 @@ public class RouteConfig {
 
     /** Drops client-supplied identity and the token, then adds the verified user id. */
     private static ServerRequest withTrustedIdentityHeader(ServerRequest request) {
+        return withTrustedIdentityHeader(request, false);
+    }
+
+    /** Keeps the verified token so the travel service can authenticate independently. */
+    private static ServerRequest withTrustedTravelIdentity(ServerRequest request) {
+        return withTrustedIdentityHeader(request, true);
+    }
+
+    private static ServerRequest withTrustedIdentityHeader(
+            ServerRequest request, boolean preserveAuthorization) {
         Long userId = currentUserId();
         return ServerRequest.from(request)
                 .headers(headers -> {
-                    headers.remove(HttpHeaders.AUTHORIZATION);
+                    if (!preserveAuthorization) {
+                        headers.remove(HttpHeaders.AUTHORIZATION);
+                    }
                     headers.remove(USER_ID_HEADER);
                     if (userId != null) {
                         headers.set(USER_ID_HEADER, userId.toString());

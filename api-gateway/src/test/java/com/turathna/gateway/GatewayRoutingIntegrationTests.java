@@ -96,7 +96,7 @@ class GatewayRoutingIntegrationTests {
         assertEquals(
                 "visit-travel|/api/visits/history?page=0&userId=12",
                 visits.body());
-        assertEquals(null, visitAuthorization.get());
+        assertEquals("Bearer " + token, visitAuthorization.get());
         assertEquals(200, programs.statusCode());
         assertTrue(programs.body().startsWith("visit-travel|/api/travel-programs/my"));
     }
