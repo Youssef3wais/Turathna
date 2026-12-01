@@ -14,4 +14,5 @@ public interface PostRepository extends JpaRepository<Post, Integer> {
     // Find all posts belonging to a specific place
     Page<Post> findByPlaceId(Integer placeId, Pageable pageable);
 
+    boolean existsBySourceEventId(String sourceEventId);
 }

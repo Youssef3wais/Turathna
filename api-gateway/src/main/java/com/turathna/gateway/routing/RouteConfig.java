@@ -23,7 +23,7 @@ public class RouteConfig {
 
     @Bean
     public RouterFunction<ServerResponse> authRoute(
-            @Value("${turathna.services.authentication}") String serviceUrl) {
+            @Value("${gateway.services.authentication-url:${turathna.services.authentication:http://localhost:8081}}") String serviceUrl) {
         return route("authentication")
                 .route(path("/auth/**"), http())
                 .before(uri(serviceUrl))
@@ -36,7 +36,7 @@ public class RouteConfig {
 
     @Bean
     public RouterFunction<ServerResponse> discoveryRoute(
-            @Value("${turathna.services.content-discovery}") String serviceUrl) {
+            @Value("${gateway.services.discovery-url:${turathna.services.content-discovery:http://localhost:8082}}") String serviceUrl) {
         return route("content-discovery")
                 .route(path("/api/places/**", "/api/posts/**", "/api/citations/**"), http())
                 .before(uri(serviceUrl))
@@ -46,7 +46,7 @@ public class RouteConfig {
 
     @Bean
     public RouterFunction<ServerResponse> travelRoute(
-            @Value("${turathna.services.visit-travel}") String serviceUrl) {
+            @Value("${gateway.services.visit-travel-url:${turathna.services.visit-travel:http://localhost:8083}}") String serviceUrl) {
         return route("visit-travel")
                 .route(path("/api/visits/**", "/api/travel-programs/**"), http())
                 .before(uri(serviceUrl))
@@ -58,7 +58,7 @@ public class RouteConfig {
 
     @Bean
     public RouterFunction<ServerResponse> publishingRoute(
-            @Value("${turathna.services.publishing-moderation}") String serviceUrl) {
+            @Value("${gateway.services.publishing-moderation-url:${turathna.services.publishing-moderation:http://localhost:8084}}") String serviceUrl) {
         return route("publishing-moderation")
                 .route(path("/api/submissions/**", "/api/moderation/**"), http())
                 .before(uri(serviceUrl))
@@ -79,6 +79,7 @@ public class RouteConfig {
                 })
                 .build();
     }
+
 
     private static ServerRequest withTrustedUserIdParam(ServerRequest request) {
         Long userId = currentUserId();

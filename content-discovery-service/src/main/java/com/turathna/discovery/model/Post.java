@@ -31,6 +31,9 @@ public class Post {
     @JoinColumn(name = "place_id", nullable = false)
     private Place place;
 
+    @Column(name = "source_event_id", unique = true, length = 255)
+    private String sourceEventId;
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SourceCitation> citations = new ArrayList<>();
 }
