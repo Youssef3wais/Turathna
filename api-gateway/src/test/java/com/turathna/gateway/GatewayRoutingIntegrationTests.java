@@ -33,6 +33,8 @@ class GatewayRoutingIntegrationTests {
 
     private static final AtomicReference<String> publishingUserId =
             new AtomicReference<>();
+    private static final AtomicReference<String> publishingAuthorization =
+            new AtomicReference<>();
     private static final AtomicReference<String> visitAuthorization =
             new AtomicReference<>();
     private static HttpServer authenticationBackend;
@@ -62,6 +64,7 @@ class GatewayRoutingIntegrationTests {
     @BeforeAll
     static void resetCapturedHeaders() {
         publishingUserId.set(null);
+        publishingAuthorization.set(null);
         visitAuthorization.set(null);
     }
 
@@ -103,14 +106,22 @@ class GatewayRoutingIntegrationTests {
 
     @Test
     void routesPublishingAndInjectsVerifiedUserId() throws Exception {
-        HttpResponse<String> response = send("/api/submissions/me", token());
-        HttpResponse<String> moderation = send("/api/moderation/pending", token("ADMIN"));
+        String publisherToken = token("PUBLISHER");
+        HttpResponse<String> response =
+                send("/api/submissions/me", publisherToken);
 
         assertEquals(200, response.statusCode());
         assertTrue(response.body().startsWith("publishing|/api/submissions/me"));
         assertEquals("12", publishingUserId.get());
+        assertEquals("Bearer " + publisherToken, publishingAuthorization.get());
+
+        String adminToken = token("ADMIN");
+        HttpResponse<String> moderation =
+                send("/api/moderation/pending", adminToken);
+
         assertEquals(200, moderation.statusCode());
         assertTrue(moderation.body().startsWith("publishing|/api/moderation/pending"));
+        assertEquals("Bearer " + adminToken, publishingAuthorization.get());
     }
 
     @Test
@@ -197,6 +208,8 @@ class GatewayRoutingIntegrationTests {
         if ("publishing".equals(serviceName)) {
             publishingUserId.set(
                     exchange.getRequestHeaders().getFirst("X-User-Id"));
+            publishingAuthorization.set(
+                    exchange.getRequestHeaders().getFirst("Authorization"));
         }
         if ("visit-travel".equals(serviceName)) {
             visitAuthorization.set(

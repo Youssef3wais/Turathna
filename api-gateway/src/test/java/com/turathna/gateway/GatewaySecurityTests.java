@@ -81,10 +81,11 @@ class GatewaySecurityTests {
 
     @Test
     void identityComesFromTheTokenAndNotFromTheClient() throws Exception {
-        HttpRequest spoofed = request("/api/visits/history?userId=999", token("USER", 60_000))
+        String token = token("USER", 60_000);
+        HttpRequest spoofed = request("/api/visits/history?userId=999", token)
                 .header("X-User-Id", "999")
                 .build();
-        assertEquals("userId=42|42|null", send(spoofed).body());
+        assertEquals("userId=42|42|Bearer " + token, send(spoofed).body());
 
         HttpRequest anonymous = request("/api/places", "not-a-jwt")
                 .header("X-User-Id", "999")

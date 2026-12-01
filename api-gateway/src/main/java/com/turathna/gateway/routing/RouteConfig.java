@@ -50,7 +50,7 @@ public class RouteConfig {
         return route("visit-travel")
                 .route(path("/api/visits/**", "/api/travel-programs/**"), http())
                 .before(uri(serviceUrl))
-                .before(RouteConfig::withTrustedTravelIdentity)
+                .before(RouteConfig::withTrustedTokenIdentity)
                 // This service identifies the caller by a userId query parameter.
                 .before(RouteConfig::withTrustedUserIdParam)
                 .build();
@@ -62,7 +62,7 @@ public class RouteConfig {
         return route("publishing-moderation")
                 .route(path("/api/submissions/**", "/api/moderation/**"), http())
                 .before(uri(serviceUrl))
-                .before(RouteConfig::withTrustedIdentityHeader)
+                .before(RouteConfig::withTrustedTokenIdentity)
                 .build();
     }
 
@@ -71,8 +71,8 @@ public class RouteConfig {
         return withTrustedIdentityHeader(request, false);
     }
 
-    /** Keeps the verified token so the travel service can authenticate independently. */
-    private static ServerRequest withTrustedTravelIdentity(ServerRequest request) {
+    /** Keeps the verified token so downstream services can authenticate independently. */
+    private static ServerRequest withTrustedTokenIdentity(ServerRequest request) {
         return withTrustedIdentityHeader(request, true);
     }
 

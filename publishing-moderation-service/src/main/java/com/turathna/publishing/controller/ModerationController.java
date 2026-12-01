@@ -2,12 +2,12 @@ package com.turathna.publishing.controller;
 
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.turathna.publishing.dto.PageResponse;
 import com.turathna.publishing.dto.moderation.ReviewSubmissionDto;
 import com.turathna.publishing.dto.submission.SubmissionResponse;
+import com.turathna.publishing.security.JwtUserPrincipal;
 import com.turathna.publishing.service.ModerationService;
 
 import jakarta.validation.Valid;
@@ -47,20 +48,20 @@ public class ModerationController {
     @PatchMapping("/submissions/{id}/approve")
     public ResponseEntity<SubmissionResponse> approve(
             @PathVariable Integer id,
-            @RequestHeader("X-User-Id") Integer reviewerId,
+            @AuthenticationPrincipal JwtUserPrincipal principal,
             @Valid @RequestBody(required = false) ReviewSubmissionDto dto) {
         String note = dto == null ? null : dto.getReviewNote();
         return ResponseEntity.ok(
-                moderationService.approve(id, reviewerId, note));
+                moderationService.approve(id, principal.userId(), note));
     }
 
     @PatchMapping("/submissions/{id}/reject")
     public ResponseEntity<SubmissionResponse> reject(
             @PathVariable Integer id,
-            @RequestHeader("X-User-Id") Integer reviewerId,
+            @AuthenticationPrincipal JwtUserPrincipal principal,
             @Valid @RequestBody(required = false) ReviewSubmissionDto dto) {
         String note = dto == null ? null : dto.getReviewNote();
         return ResponseEntity.ok(
-                moderationService.reject(id, reviewerId, note));
+                moderationService.reject(id, principal.userId(), note));
     }
 }
