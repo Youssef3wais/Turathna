@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -123,6 +124,23 @@ class VisitServiceTests {
 
         // Assert
         assertEquals(List.of(firstResponse, secondResponse), result);
+        verify(visitRepository).findByUserId(userId, pageable);
+    }
+
+    @Test
+    void returnsEmptyVisitHistoryForRequestedPage() {
+        // Arrange
+        int userId = 42;
+        PageRequest pageable = PageRequest.of(2, 5);
+        when(visitRepository.findByUserId(userId, pageable))
+                .thenReturn(List.of());
+
+        // Act
+        List<VisitResponse> result =
+                visitService.getVisitHistory(userId, pageable);
+
+        // Assert
+        assertTrue(result.isEmpty());
         verify(visitRepository).findByUserId(userId, pageable);
     }
 }

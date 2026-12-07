@@ -52,8 +52,7 @@ class AuthServiceTest {
     @Test
     void registersUserWithNormalizedEmailAndEncodedPassword() {
         // Arrange
-        UserRegistrationDto request =
-                new UserRegistrationDto("  Amina  ", " AMINA@EXAMPLE.COM ", "password123");
+        UserRegistrationDto request = new UserRegistrationDto("  Amina  ", " AMINA@EXAMPLE.COM ", "password123");
         when(userRepository.existsByEmail("amina@example.com")).thenReturn(false);
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
