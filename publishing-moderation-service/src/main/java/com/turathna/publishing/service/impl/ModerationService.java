@@ -1,4 +1,4 @@
-package com.turathna.publishing.service;
+package com.turathna.publishing.service.impl;
 
 import java.time.LocalDateTime;
 
@@ -17,25 +17,28 @@ import com.turathna.publishing.mapper.SubmissionMapper;
 import com.turathna.publishing.model.PostSubmission;
 import com.turathna.publishing.model.SubmissionStatus;
 import com.turathna.publishing.repository.SubmissionRepository;
+import com.turathna.publishing.service.IModerationService;
+import com.turathna.publishing.service.IOutboxEventService;
 
 @Service
-public class ModerationService {
+public class ModerationService implements IModerationService {
 
     private static final int MAX_PAGE_SIZE = 100;
 
     private final SubmissionRepository submissionRepository;
     private final SubmissionMapper submissionMapper;
-    private final OutboxEventService outboxEventService;
+    private final IOutboxEventService outboxEventService;
 
     public ModerationService(
             SubmissionRepository submissionRepository,
             SubmissionMapper submissionMapper,
-            OutboxEventService outboxEventService) {
+            IOutboxEventService outboxEventService) {
         this.submissionRepository = submissionRepository;
         this.submissionMapper = submissionMapper;
         this.outboxEventService = outboxEventService;
     }
 
+    @Override
     @Transactional(readOnly = true)
     public Page<SubmissionResponse> getPendingSubmissions(int page, int size) {
         Pageable pageable = pageable(page, size);
@@ -44,11 +47,13 @@ public class ModerationService {
                 .map(submissionMapper::toResponse);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public SubmissionResponse getSubmission(Integer id) {
         return submissionMapper.toResponse(findSubmission(id));
     }
 
+    @Override
     @Transactional
     public SubmissionResponse approve(
             Integer id, Integer reviewerId, String reviewNote) {
@@ -63,6 +68,7 @@ public class ModerationService {
         return submissionMapper.toResponse(saved);
     }
 
+    @Override
     @Transactional
     public SubmissionResponse reject(
             Integer id, Integer reviewerId, String reviewNote) {

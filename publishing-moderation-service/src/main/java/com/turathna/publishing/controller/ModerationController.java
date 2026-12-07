@@ -16,7 +16,7 @@ import com.turathna.publishing.dto.PageResponse;
 import com.turathna.publishing.dto.moderation.ReviewSubmissionDto;
 import com.turathna.publishing.dto.submission.SubmissionResponse;
 import com.turathna.publishing.security.JwtUserPrincipal;
-import com.turathna.publishing.service.ModerationService;
+import com.turathna.publishing.service.IModerationService;
 
 import jakarta.validation.Valid;
 
@@ -25,9 +25,9 @@ import jakarta.validation.Valid;
 @Validated
 public class ModerationController {
 
-    private final ModerationService moderationService;
+    private final IModerationService moderationService;
 
-    public ModerationController(ModerationService moderationService) {
+    public ModerationController(IModerationService moderationService) {
         this.moderationService = moderationService;
     }
 

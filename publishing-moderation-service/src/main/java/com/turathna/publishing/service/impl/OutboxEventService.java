@@ -1,4 +1,4 @@
-package com.turathna.publishing.service;
+package com.turathna.publishing.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -13,11 +13,12 @@ import com.turathna.publishing.model.OutboxEvent;
 import com.turathna.publishing.model.OutboxStatus;
 import com.turathna.publishing.model.PostSubmission;
 import com.turathna.publishing.repository.OutboxEventRepository;
+import com.turathna.publishing.service.IOutboxEventService;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-public class OutboxEventService {
+public class OutboxEventService implements IOutboxEventService {
 
     private final OutboxEventRepository outboxEventRepository;
     private final PostApprovedEventMapper eventMapper;
@@ -32,6 +33,7 @@ public class OutboxEventService {
         this.objectMapper = objectMapper;
     }
 
+    @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueueApprovedEvent(PostSubmission submission) {
         String eventId = UUID.randomUUID().toString();

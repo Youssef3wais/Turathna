@@ -17,7 +17,7 @@ import com.turathna.publishing.dto.PageResponse;
 import com.turathna.publishing.dto.submission.CreateSubmissionDto;
 import com.turathna.publishing.dto.submission.SubmissionResponse;
 import com.turathna.publishing.security.JwtUserPrincipal;
-import com.turathna.publishing.service.SubmissionService;
+import com.turathna.publishing.service.ISubmissionService;
 
 import jakarta.validation.Valid;
 
@@ -26,9 +26,9 @@ import jakarta.validation.Valid;
 @Validated
 public class SubmissionController {
 
-    private final SubmissionService submissionService;
+    private final ISubmissionService submissionService;
 
-    public SubmissionController(SubmissionService submissionService) {
+    public SubmissionController(ISubmissionService submissionService) {
         this.submissionService = submissionService;
     }
 

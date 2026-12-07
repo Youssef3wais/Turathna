@@ -1,4 +1,4 @@
-package com.turathna.publishing.service;
+package com.turathna.publishing.service.impl;
 
 import java.time.LocalDateTime;
 
@@ -11,9 +11,10 @@ import com.turathna.publishing.messaging.PostApprovedEventPublisher;
 import com.turathna.publishing.model.OutboxEvent;
 import com.turathna.publishing.model.OutboxStatus;
 import com.turathna.publishing.repository.OutboxEventRepository;
+import com.turathna.publishing.service.IOutboxDispatcher;
 
 @Component
-public class OutboxDispatcher {
+public class OutboxDispatcher implements IOutboxDispatcher {
 
     private static final Logger log =
             LoggerFactory.getLogger(OutboxDispatcher.class);
@@ -28,6 +29,7 @@ public class OutboxDispatcher {
         this.eventPublisher = eventPublisher;
     }
 
+    @Override
     @Scheduled(fixedDelayString = "${outbox.dispatch-delay-ms:5000}")
     public void dispatchPendingEvents() {
         for (OutboxEvent event : outboxEventRepository

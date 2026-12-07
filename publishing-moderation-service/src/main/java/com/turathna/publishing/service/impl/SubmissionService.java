@@ -1,4 +1,4 @@
-package com.turathna.publishing.service;
+package com.turathna.publishing.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,9 +20,10 @@ import com.turathna.publishing.mapper.SubmissionMapper;
 import com.turathna.publishing.model.PostSubmission;
 import com.turathna.publishing.model.SubmissionStatus;
 import com.turathna.publishing.repository.SubmissionRepository;
+import com.turathna.publishing.service.ISubmissionService;
 
 @Service
-public class SubmissionService {
+public class SubmissionService implements ISubmissionService {
 
     private static final int MAX_PAGE_SIZE = 100;
 
@@ -42,6 +43,7 @@ public class SubmissionService {
         this.contentDiscoveryClient = contentDiscoveryClient;
     }
 
+    @Override
     @Transactional
     public SubmissionResponse create(Integer authorId, CreateSubmissionDto dto) {
         requirePositive(authorId, "User ID");
@@ -60,6 +62,7 @@ public class SubmissionService {
                 submissionRepository.save(submission));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public Page<SubmissionResponse> getMySubmissions(
             Integer authorId, int page, int size) {
@@ -69,6 +72,7 @@ public class SubmissionService {
                 .map(submissionMapper::toResponse);
     }
 
+    @Override
     @Transactional(readOnly = true)
     public SubmissionResponse getMySubmission(Integer authorId, Integer id) {
         requirePositive(authorId, "User ID");

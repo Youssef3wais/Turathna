@@ -20,6 +20,8 @@ import com.turathna.publishing.mapper.SubmissionMapper;
 import com.turathna.publishing.model.PostSubmission;
 import com.turathna.publishing.model.SubmissionStatus;
 import com.turathna.publishing.repository.SubmissionRepository;
+import com.turathna.publishing.service.IOutboxEventService;
+import com.turathna.publishing.service.impl.ModerationService;
 
 @ExtendWith(MockitoExtension.class)
 class ModerationServiceTest {
@@ -31,7 +33,7 @@ class ModerationServiceTest {
     private SubmissionMapper submissionMapper;
 
     @Mock
-    private OutboxEventService outboxEventService;
+    private IOutboxEventService outboxEventService;
 
     private ModerationService moderationService;
 

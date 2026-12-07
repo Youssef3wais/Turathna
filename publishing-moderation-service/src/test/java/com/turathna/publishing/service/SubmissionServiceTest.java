@@ -18,6 +18,7 @@ import com.turathna.publishing.mapper.SubmissionCitationMapper;
 import com.turathna.publishing.mapper.SubmissionMapper;
 import com.turathna.publishing.model.PostSubmission;
 import com.turathna.publishing.repository.SubmissionRepository;
+import com.turathna.publishing.service.impl.SubmissionService;
 
 @ExtendWith(MockitoExtension.class)
 class SubmissionServiceTest {
