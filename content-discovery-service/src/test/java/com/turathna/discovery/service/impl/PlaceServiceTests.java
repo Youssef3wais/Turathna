@@ -29,23 +29,30 @@ class PlaceServiceTests {
 
     @Test
     void createsPlace() {
+        // Arrange
         Place place = place("The Citadel", "Historic fortress", "Cairo");
         when(placeRepository.save(place)).thenReturn(place);
 
-        assertSame(place, placeService.createPlace(place));
+        // Act
+        Place result = placeService.createPlace(place);
 
+        // Assert
+        assertSame(place, result);
         verify(placeRepository).save(place);
     }
 
     @Test
     void updatesExistingPlaceDetails() {
+        // Arrange
         Place existingPlace = place("Old title", "Old description", "Old location");
         Place updatedPlace = place("New title", "New description", "New location");
         when(placeRepository.findById(5)).thenReturn(Optional.of(existingPlace));
         when(placeRepository.save(existingPlace)).thenReturn(existingPlace);
 
+        // Act
         Place result = placeService.updatePlace(5, updatedPlace);
 
+        // Assert
         assertSame(existingPlace, result);
         assertEquals("New title", existingPlace.getTitle());
         assertEquals("New description", existingPlace.getDescription());
@@ -55,10 +62,16 @@ class PlaceServiceTests {
 
     @Test
     void rejectsUpdateForMissingPlace() {
+        // Arrange
         when(placeRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> placeService.updatePlace(999, new Place()));
+
+        // Assert
+        assertEquals("Place not found with id: 999", exception.getMessage());
     }
 
     private Place place(String title, String description, String location) {

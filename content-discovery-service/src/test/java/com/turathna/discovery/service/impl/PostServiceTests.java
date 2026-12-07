@@ -1,5 +1,6 @@
 package com.turathna.discovery.service.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,13 +36,16 @@ class PostServiceTests {
 
     @Test
     void createsPostForExistingPlace() {
+        // Arrange
         Place place = new Place();
         Post post = new Post();
         when(placeRepository.findById(5)).thenReturn(Optional.of(place));
         when(postRepository.save(post)).thenReturn(post);
 
+        // Act
         Post result = postService.createPost(5, post);
 
+        // Assert
         assertSame(post, result);
         assertSame(place, post.getPlace());
         verify(postRepository).save(post);
@@ -49,19 +53,30 @@ class PostServiceTests {
 
     @Test
     void rejectsPostCreationForMissingPlace() {
+        // Arrange
         when(placeRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> postService.createPost(999, new Post()));
 
+        // Assert
+        assertEquals("Place not found with id: 999", exception.getMessage());
         verify(postRepository, never()).save(any(Post.class));
     }
 
     @Test
     void rejectsPostLookupForMissingId() {
+        // Arrange
         when(postRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class,
+        // Act
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> postService.getPostById(999));
+
+        // Assert
+        assertEquals("Post not found with id: 999", exception.getMessage());
     }
 }

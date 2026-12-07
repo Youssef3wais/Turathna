@@ -52,6 +52,7 @@ class TravelProgramServiceTests {
 
     @Test
     void createsProgramPreservingRepeatedPlaceIdsAndTheirOrder() {
+        // Arrange
         CreateProgramDto request = createRequest(List.of(5, 2, 5));
         TravelProgram program = new TravelProgram();
         TravelProgramResponse expected = new TravelProgramResponse();
@@ -59,9 +60,11 @@ class TravelProgramServiceTests {
         when(travelProgramRepository.save(program)).thenReturn(program);
         when(travelProgramMapper.toResponse(program)).thenReturn(expected);
 
+        // Act
         TravelProgramResponse result =
                 travelProgramService.createProgram(42, request);
 
+        // Assert
         assertSame(expected, result);
         verify(contentDiscoveryClient).validatePlaceExists(5);
         verify(contentDiscoveryClient).validatePlaceExists(2);
@@ -86,14 +89,17 @@ class TravelProgramServiceTests {
 
     @Test
     void rejectsProgramWithMissingPlaceBeforeSavingAnything() {
+        // Arrange
         CreateProgramDto request = createRequest(List.of(5, 999999, 2));
         doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND))
                 .when(contentDiscoveryClient).validatePlaceExists(999999);
 
+        // Act
         ResponseStatusException error = assertThrows(
                 ResponseStatusException.class,
                 () -> travelProgramService.createProgram(42, request));
 
+        // Assert
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verify(travelProgramRepository, never())
                 .save(any(TravelProgram.class));
@@ -102,14 +108,17 @@ class TravelProgramServiceTests {
 
     @Test
     void rejectsUnavailableDiscoveryBeforeSavingAnything() {
+        // Arrange
         CreateProgramDto request = createRequest(List.of(5, 2));
         doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE))
                 .when(contentDiscoveryClient).validatePlaceExists(5);
 
+        // Act
         ResponseStatusException error = assertThrows(
                 ResponseStatusException.class,
                 () -> travelProgramService.createProgram(42, request));
 
+        // Assert
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
         verify(travelProgramRepository, never())
                 .save(any(TravelProgram.class));
@@ -118,6 +127,7 @@ class TravelProgramServiceTests {
 
     @Test
     void retrievesAllProgramsAsAPage() {
+        // Arrange
         PageRequest pageable = PageRequest.of(0, 2);
         TravelProgram program = new TravelProgram();
         TravelProgramResponse response = new TravelProgramResponse();
@@ -125,9 +135,11 @@ class TravelProgramServiceTests {
                 .thenReturn(new PageImpl<>(List.of(program), pageable, 3));
         when(travelProgramMapper.toResponse(program)).thenReturn(response);
 
+        // Act
         Page<TravelProgramResponse> result =
                 travelProgramService.getAllPrograms(pageable);
 
+        // Assert
         assertEquals(List.of(response), result.getContent());
         assertEquals(3, result.getTotalElements());
         verify(travelProgramRepository).findAll(pageable);
@@ -135,6 +147,7 @@ class TravelProgramServiceTests {
 
     @Test
     void retrievesProgramsByCreatorAsAPage() {
+        // Arrange
         int creatorUserId = 42;
         PageRequest pageable = PageRequest.of(1, 1);
         TravelProgram program = new TravelProgram();
@@ -144,10 +157,12 @@ class TravelProgramServiceTests {
                 .thenReturn(new PageImpl<>(List.of(program), pageable, 2));
         when(travelProgramMapper.toResponse(program)).thenReturn(response);
 
+        // Act
         Page<TravelProgramResponse> result =
                 travelProgramService.getProgramsByCreator(
                         creatorUserId, pageable);
 
+        // Assert
         assertEquals(List.of(response), result.getContent());
         assertEquals(2, result.getTotalElements());
         verify(travelProgramRepository).findByCreatorUserId(
@@ -156,6 +171,7 @@ class TravelProgramServiceTests {
 
     @Test
     void retrievesProgramById() {
+        // Arrange
         int programId = 7;
         TravelProgram program = new TravelProgram();
         TravelProgramResponse response = new TravelProgramResponse();
@@ -163,20 +179,28 @@ class TravelProgramServiceTests {
                 .thenReturn(Optional.of(program));
         when(travelProgramMapper.toResponse(program)).thenReturn(response);
 
+        // Act
+        TravelProgramResponse result =
+                travelProgramService.getProgramById(programId);
+
+        // Assert
         assertSame(
-                response, travelProgramService.getProgramById(programId));
+                response, result);
     }
 
     @Test
     void returnsNotFoundForMissingProgramId() {
+        // Arrange
         int programId = 999999;
         when(travelProgramRepository.findById(programId))
                 .thenReturn(Optional.empty());
 
+        // Act
         ResponseStatusException error = assertThrows(
                 ResponseStatusException.class,
                 () -> travelProgramService.getProgramById(programId));
 
+        // Assert
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
         verify(travelProgramMapper, never())
                 .toResponse(any(TravelProgram.class));

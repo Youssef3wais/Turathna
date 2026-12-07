@@ -51,6 +51,7 @@ class AuthServiceTest {
 
     @Test
     void registersUserWithNormalizedEmailAndEncodedPassword() {
+        // Arrange
         UserRegistrationDto request =
                 new UserRegistrationDto("  Amina  ", " AMINA@EXAMPLE.COM ", "password123");
         when(userRepository.existsByEmail("amina@example.com")).thenReturn(false);
@@ -62,8 +63,10 @@ class AuthServiceTest {
         });
         when(jwtService.generateToken(any(User.class))).thenReturn("jwt-token");
 
+        // Act
         AuthResponse response = authService.register(request);
 
+        // Assert
         assertEquals(7L, response.getUserId());
         assertEquals("Amina", response.getUsername());
         assertEquals("amina@example.com", response.getEmail());
@@ -79,13 +82,20 @@ class AuthServiceTest {
 
     @Test
     void rejectsRegistrationWhenEmailAlreadyExists() {
+        // Arrange
         UserRegistrationDto request =
                 new UserRegistrationDto("Amina", " AMINA@EXAMPLE.COM ", "password123");
         when(userRepository.existsByEmail("amina@example.com")).thenReturn(true);
 
-        assertThrows(EmailAlreadyExistsException.class,
+        // Act
+        EmailAlreadyExistsException exception = assertThrows(
+                EmailAlreadyExistsException.class,
                 () -> authService.register(request));
 
+        // Assert
+        assertEquals(
+                "409 Conflict: An account with this email already exists",
+                exception.getMessage());
         verify(userRepository, never()).save(any(User.class));
         verify(passwordEncoder, never()).encode(any(String.class));
         verify(jwtService, never()).generateToken(any(User.class));
@@ -93,6 +103,7 @@ class AuthServiceTest {
 
     @Test
     void logsInWithNormalizedEmailAndReturnsToken() {
+        // Arrange
         UserLoginDto request =
                 new UserLoginDto(" AMINA@EXAMPLE.COM ", "password123");
         User user = User.builder()
@@ -108,8 +119,10 @@ class AuthServiceTest {
                 .thenReturn(true);
         when(jwtService.generateToken(user)).thenReturn("jwt-token");
 
+        // Act
         AuthResponse response = authService.login(request);
 
+        // Assert
         assertEquals(7L, response.getUserId());
         assertEquals("Amina", response.getUsername());
         assertEquals("amina@example.com", response.getEmail());
@@ -120,19 +133,26 @@ class AuthServiceTest {
 
     @Test
     void rejectsLoginWhenEmailDoesNotExist() {
+        // Arrange
         UserLoginDto request = new UserLoginDto("missing@example.com", "password123");
         when(userRepository.findByEmail("missing@example.com"))
                 .thenReturn(Optional.empty());
 
-        assertThrows(InvalidCredentialsException.class,
+        // Act
+        InvalidCredentialsException exception = assertThrows(
+                InvalidCredentialsException.class,
                 () -> authService.login(request));
 
+        // Assert
+        assertEquals("401 Unauthorized: Invalid email or password",
+                exception.getMessage());
         verify(passwordEncoder, never()).matches(any(String.class), any(String.class));
         verify(jwtService, never()).generateToken(any(User.class));
     }
 
     @Test
     void rejectsLoginWhenPasswordDoesNotMatch() {
+        // Arrange
         UserLoginDto request =
                 new UserLoginDto("amina@example.com", "wrong-password");
         User user = User.builder()
@@ -145,23 +165,36 @@ class AuthServiceTest {
         when(passwordEncoder.matches("wrong-password", "encoded-password"))
                 .thenReturn(false);
 
-        assertThrows(InvalidCredentialsException.class,
+        // Act
+        InvalidCredentialsException exception = assertThrows(
+                InvalidCredentialsException.class,
                 () -> authService.login(request));
 
+        // Assert
+        assertEquals("401 Unauthorized: Invalid email or password",
+                exception.getMessage());
         verify(jwtService, never()).generateToken(any(User.class));
     }
 
     @Test
     void validatesBearerAndPlainTokensAndRejectsBlankTokens() {
+        // Arrange
         when(jwtService.validateToken("jwt-token")).thenReturn(true);
         when(jwtService.validateToken("invalid-token")).thenReturn(false);
 
-        assertTrue(authService.validateToken("Bearer jwt-token"));
-        assertTrue(authService.validateToken(" jwt-token "));
-        assertFalse(authService.validateToken("  "));
-        assertFalse(authService.validateToken(null));
-        assertFalse(authService.validateToken("Bearer invalid-token"));
+        // Act
+        boolean bearerTokenIsValid = authService.validateToken("Bearer jwt-token");
+        boolean trimmedTokenIsValid = authService.validateToken(" jwt-token ");
+        boolean blankTokenIsValid = authService.validateToken("  ");
+        boolean nullTokenIsValid = authService.validateToken(null);
+        boolean invalidTokenIsValid = authService.validateToken("Bearer invalid-token");
 
+        // Assert
+        assertTrue(bearerTokenIsValid);
+        assertTrue(trimmedTokenIsValid);
+        assertFalse(blankTokenIsValid);
+        assertFalse(nullTokenIsValid);
+        assertFalse(invalidTokenIsValid);
         verify(jwtService, times(2)).validateToken("jwt-token");
         verify(jwtService).validateToken("invalid-token");
     }
