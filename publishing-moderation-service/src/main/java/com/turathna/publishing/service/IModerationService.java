@@ -17,4 +17,10 @@ public interface IModerationService {
 
     /** Rejects a pending submission. */
     SubmissionResponse reject(Integer id, Integer reviewerId, String reviewNote);
+
+    /** Deletes a published post from the content and discovery service. */
+    void deletePublishedPost(Integer postId);
+
+    /** Deletes a published place from the content and discovery service. */
+    void deletePublishedPlace(Integer placeId);
 }

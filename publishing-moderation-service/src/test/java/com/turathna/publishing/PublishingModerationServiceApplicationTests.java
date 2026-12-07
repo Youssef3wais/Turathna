@@ -39,13 +39,34 @@ class PublishingModerationServiceApplicationTests {
                 403,
                 get("/api/moderation/pending", token("PUBLISHER", 42)).statusCode());
         assertEquals(
+                403,
+                delete("/api/moderation/published/posts/12", token("PUBLISHER", 42))
+                        .statusCode());
+        assertEquals(
+                403,
+                delete("/api/moderation/published/places/23", token("PUBLISHER", 42))
+                        .statusCode());
+        assertEquals(
                 200, get("/api/moderation/pending", token("ADMIN", 7)).statusCode());
+        assertEquals(
+                401, delete("/api/moderation/published/posts/12", null).statusCode());
     }
 
     private HttpResponse<String> get(String path, String token) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + port + path))
                 .GET();
+        if (token != null) {
+            request.header("Authorization", "Bearer " + token);
+        }
+        return HttpClient.newHttpClient().send(
+                request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> delete(String path, String token) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost:" + port + path))
+                .DELETE();
         if (token != null) {
             request.header("Authorization", "Bearer " + token);
         }

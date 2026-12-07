@@ -9,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.turathna.publishing.client.ContentDiscoveryClient;
 import com.turathna.publishing.dto.submission.SubmissionResponse;
 import com.turathna.publishing.exception.BadRequestException;
 import com.turathna.publishing.exception.InvalidSubmissionStateException;
@@ -28,14 +29,17 @@ public class ModerationService implements IModerationService {
     private final SubmissionRepository submissionRepository;
     private final SubmissionMapper submissionMapper;
     private final IOutboxEventService outboxEventService;
+    private final ContentDiscoveryClient contentDiscoveryClient;
 
     public ModerationService(
             SubmissionRepository submissionRepository,
             SubmissionMapper submissionMapper,
-            IOutboxEventService outboxEventService) {
+            IOutboxEventService outboxEventService,
+            ContentDiscoveryClient contentDiscoveryClient) {
         this.submissionRepository = submissionRepository;
         this.submissionMapper = submissionMapper;
         this.outboxEventService = outboxEventService;
+        this.contentDiscoveryClient = contentDiscoveryClient;
     }
 
     @Override
@@ -80,6 +84,18 @@ public class ModerationService implements IModerationService {
         return submissionMapper.toResponse(submissionRepository.save(submission));
     }
 
+    @Override
+    public void deletePublishedPost(Integer postId) {
+        requirePositive(postId, "Post ID");
+        contentDiscoveryClient.deletePost(postId);
+    }
+
+    @Override
+    public void deletePublishedPlace(Integer placeId) {
+        requirePositive(placeId, "Place ID");
+        contentDiscoveryClient.deletePlace(placeId);
+    }
+
     private PostSubmission requirePending(Integer id, Integer reviewerId) {
         if (reviewerId == null || reviewerId < 1) {
             throw new BadRequestException("Reviewer ID must be positive");
@@ -99,6 +115,12 @@ public class ModerationService implements IModerationService {
         return submissionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Submission with ID " + id + " was not found"));
+    }
+
+    private void requirePositive(Integer id, String name) {
+        if (id == null || id < 1) {
+            throw new BadRequestException(name + " must be positive");
+        }
     }
 
     private Pageable pageable(int page, int size) {

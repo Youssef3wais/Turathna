@@ -15,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.turathna.publishing.dto.submission.SubmissionResponse;
+import com.turathna.publishing.client.ContentDiscoveryClient;
+import com.turathna.publishing.exception.BadRequestException;
 import com.turathna.publishing.exception.InvalidSubmissionStateException;
 import com.turathna.publishing.mapper.SubmissionMapper;
 import com.turathna.publishing.model.PostSubmission;
@@ -35,12 +37,18 @@ class ModerationServiceTest {
     @Mock
     private IOutboxEventService outboxEventService;
 
+    @Mock
+    private ContentDiscoveryClient contentDiscoveryClient;
+
     private ModerationService moderationService;
 
     @BeforeEach
     void setUp() {
         moderationService = new ModerationService(
-                submissionRepository, submissionMapper, outboxEventService);
+                submissionRepository,
+                submissionMapper,
+                outboxEventService,
+                contentDiscoveryClient);
     }
 
     @Test
@@ -70,6 +78,30 @@ class ModerationServiceTest {
         assertThrows(
                 InvalidSubmissionStateException.class,
                 () -> moderationService.approve(7, 42, null));
+    }
+
+    @Test
+    void deletesPublishedPostThroughContentDiscoveryClient() {
+        moderationService.deletePublishedPost(12);
+
+        verify(contentDiscoveryClient).deletePost(12);
+    }
+
+    @Test
+    void deletesPublishedPlaceThroughContentDiscoveryClient() {
+        moderationService.deletePublishedPlace(23);
+
+        verify(contentDiscoveryClient).deletePlace(23);
+    }
+
+    @Test
+    void rejectsInvalidPublishedResourceIds() {
+        assertThrows(
+                BadRequestException.class,
+                () -> moderationService.deletePublishedPost(0));
+        assertThrows(
+                BadRequestException.class,
+                () -> moderationService.deletePublishedPlace(null));
     }
 
     private PostSubmission pendingSubmission() {

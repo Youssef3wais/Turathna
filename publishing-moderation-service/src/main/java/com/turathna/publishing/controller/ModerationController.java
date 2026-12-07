@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,5 +64,19 @@ public class ModerationController {
         String note = dto == null ? null : dto.getReviewNote();
         return ResponseEntity.ok(
                 moderationService.reject(id, principal.userId(), note));
+    }
+
+    @DeleteMapping("/published/posts/{postId}")
+    public ResponseEntity<Void> deletePublishedPost(
+            @PathVariable Integer postId) {
+        moderationService.deletePublishedPost(postId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/published/places/{placeId}")
+    public ResponseEntity<Void> deletePublishedPlace(
+            @PathVariable Integer placeId) {
+        moderationService.deletePublishedPlace(placeId);
+        return ResponseEntity.noContent().build();
     }
 }
