@@ -5,6 +5,7 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,6 +18,11 @@ public class DiscoveryMessagingConfiguration {
     public static final String QUEUE = "discovery.post-approved.queue";
     public static final String DEAD_LETTER_EXCHANGE = "turathna.posts.dlx";
     public static final String DEAD_LETTER_QUEUE = "discovery.post-approved.dlq";
+
+    @Bean
+    JacksonJsonMessageConverter postApprovedEventMessageConverter() {
+        return new JacksonJsonMessageConverter();
+    }
 
     @Bean
     DirectExchange postExchange() {
