@@ -1,6 +1,7 @@
 package com.turathna.travel.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,6 +14,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -55,7 +57,11 @@ class VisitServiceTests {
 
         assertSame(expected, result);
         verify(contentDiscoveryClient).validatePlaceExists(5);
-        verify(visitRepository).save(any(Visit.class));
+        ArgumentCaptor<Visit> visitCaptor = ArgumentCaptor.forClass(Visit.class);
+        verify(visitRepository).save(visitCaptor.capture());
+        assertEquals(42, visitCaptor.getValue().getUserId());
+        assertEquals(5, visitCaptor.getValue().getPlaceId());
+        assertNotNull(visitCaptor.getValue().getVisitDate());
     }
 
     @Test
@@ -70,6 +76,21 @@ class VisitServiceTests {
                 () -> visitService.markPlaceAsVisited(42, request));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+        verify(visitRepository, never()).save(any(Visit.class));
+    }
+
+    @Test
+    void doesNotSaveVisitWhenDiscoveryServiceIsUnavailable() {
+        MarkVisitDto request = new MarkVisitDto();
+        request.setPlaceId(5);
+        doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE))
+                .when(contentDiscoveryClient).validatePlaceExists(5);
+
+        ResponseStatusException error = assertThrows(
+                ResponseStatusException.class,
+                () -> visitService.markPlaceAsVisited(42, request));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
         verify(visitRepository, never()).save(any(Visit.class));
     }
 
